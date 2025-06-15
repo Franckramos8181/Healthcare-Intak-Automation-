@@ -1,0 +1,144 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  COORDINATOR
+  PROVIDER
+  GUARDIAN
+}
+
+enum IntakeStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  INCOMPLETE
+  REJECTED
+}
+
+enum DocumentType {
+  INSURANCE_CARD
+  REFERRAL_LETTER
+  MEDICAL_RECORDS
+  CONSENT_FORM
+  IDENTIFICATION
+  ASSESSMENT
+  OTHER
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  EXTRACTED
+  REVIEWED
+  REJECTED
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  address   String?
+  phone     String?
+  email     String?
+  npi       String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users    User[]
+  patients Patient[]
+
+  @@map("organizations")
+}
+
+model User {
+  id             String       @id @default(cuid())
+  email          String       @unique
+  hashedPassword String
+  firstName      String
+  lastName       String
+  role           UserRole     @default(COORDINATOR)
+  phone          String?
+  isActive       Boolean      @default(true)
+  organizationId String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@map("users")
+}
+
+model Patient {
+  id             String   @id @default(cuid())
+  firstName      String
+  lastName       String
+  dateOfBirth    DateTime
+  gender         String?
+  phone          String?
+  email          String?
+  address        String?
+  city           String?
+  state          String?
+  zipCode        String?
+  organizationId String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  intakeForms  IntakeForm[]
+  documents    Document[]
+
+  @@map("patients")
+}
+
+model IntakeForm {
+  id              String       @id @default(cuid())
+  patientId       String
+  status          IntakeStatus @default(PENDING)
+  guardianName    String?
+  guardianPhone   String?
+  guardianEmail   String?
+  guardianRelation String?
+  insuranceProvider String?
+  insurancePolicyNumber String?
+  insuranceGroupNumber  String?
+  primaryDiagnosis String?
+  referralSource   String?
+  medicalHistory   Json?
+  medications      Json?
+  allergies        Json?
+  notes            String?
+  submittedAt      DateTime?
+  reviewedAt       DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@map("intake_forms")
+}
+
+model Document {
+  id            String         @id @default(cuid())
+  patientId     String
+  type          DocumentType
+  status        DocumentStatus @default(UPLOADED)
+  fileName      String
+  fileUrl       String
+  fileSize      Int
+  mimeType      String
+  extractedData Json?
+  summary       String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@map("documents")
+}
