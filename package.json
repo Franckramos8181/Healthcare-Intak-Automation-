@@ -36,7 +36,9 @@
     "bcryptjs": "^2.4.3",
     "zod": "^3.23.8",
     "react-hook-form": "^7.51.5",
-    "@hookform/resolvers": "^3.6.0"
+    "@hookform/resolvers": "^3.6.0",
+    "@aws-sdk/client-s3": "^3.600.0",
+    "@aws-sdk/s3-request-presigner": "^3.600.0"
   },
   "devDependencies": {
     "@types/node": "^20.14.0",
