@@ -107,8 +107,9 @@ model Patient {
   updatedAt      DateTime @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id])
-  intakeForms  IntakeForm[]
-  documents    Document[]
+  intakeForms             IntakeForm[]
+  documents               Document[]
+  insuranceVerifications  InsuranceVerification[]
 
   @@map("patients")
 }
@@ -157,4 +158,40 @@ model Document {
   patient Patient @relation(fields: [patientId], references: [id])
 
   @@map("documents")
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  DENIED
+  NEEDS_REVIEW
+  EXPIRED
+}
+
+model InsuranceVerification {
+  id                String             @id @default(cuid())
+  patientId         String
+  insuranceProvider String
+  policyNumber      String
+  groupNumber       String?
+  subscriberName    String
+  subscriberDob     DateTime?
+  status            VerificationStatus @default(PENDING)
+  verifiedAt        DateTime?
+  verifiedBy        String?
+  eligibilityStart  DateTime?
+  eligibilityEnd    DateTime?
+  copay             String?
+  deductible        String?
+  coinsurance       String?
+  priorAuthRequired Boolean            @default(false)
+  priorAuthNumber   String?
+  coverageDetails   Json?
+  notes             String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@map("insurance_verifications")
 }
