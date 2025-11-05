@@ -110,6 +110,8 @@ model Patient {
   intakeForms             IntakeForm[]
   documents               Document[]
   insuranceVerifications  InsuranceVerification[]
+  referrals               Referral[]
+  appointments            Appointment[]
 
   @@map("patients")
 }
@@ -194,4 +196,72 @@ model InsuranceVerification {
   patient Patient @relation(fields: [patientId], references: [id])
 
   @@map("insurance_verifications")
+}
+
+enum ReferralStatus {
+  RECEIVED
+  PENDING_INTAKE
+  CONVERTED
+  DECLINED
+  EXPIRED
+}
+
+model Referral {
+  id                String         @id @default(cuid())
+  patientId         String?
+  referringProvider String
+  referringNpi      String?
+  referringPhone    String?
+  referringEmail    String?
+  referringFax      String?
+  patientFirstName  String
+  patientLastName   String
+  patientDob        DateTime
+  diagnosisCodes    Json?
+  recommendedServices String?
+  urgency           String?
+  status            ReferralStatus @default(RECEIVED)
+  notes             String?
+  assignedProviderId String?
+  convertedAt       DateTime?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  patient Patient? @relation(fields: [patientId], references: [id])
+
+  @@map("referrals")
+}
+
+enum AppointmentStatus {
+  SCHEDULED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum AppointmentType {
+  INITIAL_ASSESSMENT
+  FOLLOW_UP
+  ABA_SESSION
+  PARENT_TRAINING
+  TEAM_MEETING
+}
+
+model Appointment {
+  id          String            @id @default(cuid())
+  patientId   String
+  providerId  String?
+  type        AppointmentType
+  status      AppointmentStatus @default(SCHEDULED)
+  startTime   DateTime
+  endTime     DateTime
+  location    String?
+  notes       String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@map("appointments")
 }
